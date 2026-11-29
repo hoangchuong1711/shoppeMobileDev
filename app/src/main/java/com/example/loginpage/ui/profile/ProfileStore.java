@@ -2,6 +2,7 @@ package com.example.loginpage.ui.profile;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.widget.Toast;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -33,6 +34,7 @@ public final class ProfileStore {
         try {
             return new JSONArray(saved);
         } catch (JSONException exception) {
+            Toast.makeText(context, "Dữ liệu danh sách đơn hàng bị lỗi", Toast.LENGTH_LONG).show();
             return new JSONArray();
         }
     }

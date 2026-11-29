@@ -101,7 +101,6 @@ public class CheckoutActivity extends AppCompatActivity {
 
     private JSONObject createOrder(String name, String phone, String address) {
         JSONArray products = new JSONArray();
-        StringBuilder lines = new StringBuilder();
         for (Product product : CartManager.getCartList()) {
             if (!product.isChecked()) {
                 continue;
@@ -119,8 +118,6 @@ public class CheckoutActivity extends AppCompatActivity {
             } catch (org.json.JSONException exception) {
                 throw new IllegalStateException(exception);
             }
-            lines.append(product.getName()).append(" · Size ").append(product.getSize())
-                    .append(" × ").append(product.getQuantity()).append("\n");
         }
         String id = String.valueOf(System.currentTimeMillis());
         JSONObject order = new JSONObject();
@@ -130,7 +127,6 @@ public class CheckoutActivity extends AppCompatActivity {
             order.put("name", name);
             order.put("phone", phone);
             order.put("address", address);
-            order.put("items", lines.toString().trim());
             order.put("products", products);
             order.put("total", money.format(CartManager.getSelectedTotal()));
         } catch (JSONException exception) {

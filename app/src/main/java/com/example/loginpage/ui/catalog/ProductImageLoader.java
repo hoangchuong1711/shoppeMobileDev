@@ -1,27 +1,21 @@
 package com.example.loginpage.ui.catalog;
 
-import com.example.loginpage.model.Product;
-
 import android.widget.ImageView;
 
 import com.bumptech.glide.Glide;
+import com.example.loginpage.model.Product;
 
 public final class ProductImageLoader {
     private ProductImageLoader() {}
 
-    // Tải ảnh qua Glide, dùng icon dự phòng nếu thiếu URL hoặc tải lỗi.
     public static void load(ImageView imageView, Product product) {
-        String url = product.getImageUrl();
-        int fallback = product.getImageResId();
-        if (url == null || url.isEmpty()) {
-            Glide.with(imageView).clear(imageView);
-            imageView.setImageResource(fallback);
-        } else {
-            Glide.with(imageView)
-                    .load(url)
-                    .placeholder(fallback)
-                    .error(fallback)
-                    .into(imageView);
-        }
+        load(imageView, product.getImageUrl());
+    }
+
+    public static void load(ImageView imageView, String url) {
+        Glide.with(imageView)
+                .load(url)
+                .error(android.R.drawable.stat_notify_error)
+                .into(imageView);
     }
 }
