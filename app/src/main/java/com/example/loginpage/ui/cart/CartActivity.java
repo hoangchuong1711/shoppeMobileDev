@@ -100,5 +100,12 @@ public class CartActivity extends AppCompatActivity {
     private void updateTotal() {
         total.setText("Tổng: " + money.format(CartManager.getSelectedTotal()) + " ₫");
         checkout.setEnabled(CartManager.hasSelection());
+        int count = CartManager.getTotalQuantity();
+        TextView badge = findViewById(R.id.headerCartCount);
+        badge.setVisibility(count == 0 ? android.view.View.GONE : android.view.View.VISIBLE);
+        badge.setText(count > 99 ? "99+" : String.valueOf(count));
+        BottomNavigationView navigation = findViewById(R.id.cartBottomNavigation);
+        if (count == 0) navigation.removeBadge(R.id.nav_cart);
+        else navigation.getOrCreateBadge(R.id.nav_cart).setNumber(count);
     }
 }

@@ -51,6 +51,7 @@ public class CartAdapter extends ArrayAdapter<Product> {
         decreaseButton.setAlpha(product.getQuantity() > 1 ? 1f : 0.4f);
         decreaseButton.setOnClickListener(view -> {
             product.decreaseQuantity();
+            CartManager.notifyCartChanged(getContext());
             notifyDataSetChanged();
             onCartChanged.run();
         });
@@ -59,12 +60,14 @@ public class CartAdapter extends ArrayAdapter<Product> {
         increaseButton.setEnabled(product.getQuantity() < Integer.MAX_VALUE);
         increaseButton.setOnClickListener(view -> {
             product.increaseQuantity();
+            CartManager.notifyCartChanged(getContext());
             notifyDataSetChanged();
             onCartChanged.run();
         });
 
         row.findViewById(R.id.btnRemoveCartItem).setOnClickListener(view -> {
             CartManager.removeFromCart(product);
+            CartManager.notifyCartChanged(getContext());
             notifyDataSetChanged();
             onCartChanged.run();
         });

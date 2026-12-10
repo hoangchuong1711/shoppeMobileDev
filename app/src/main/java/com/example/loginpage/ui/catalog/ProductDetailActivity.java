@@ -77,8 +77,22 @@ public class ProductDetailActivity extends AppCompatActivity {
             }
             String size = ((com.google.android.material.chip.Chip) findViewById(id)).getText().toString();
             CartManager.addToCart(product, size);
+            CartManager.notifyCartChanged(this);
+            updateCartBadge();
             Snackbar.make(view, "Đã thêm vào giỏ hàng", Snackbar.LENGTH_SHORT).show();
         });
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        updateCartBadge();
+    }
+
+    private void updateCartBadge() {
+        int count = CartManager.getTotalQuantity();
+        TextView badge = findViewById(R.id.headerCartCount);
+        badge.setVisibility(count == 0 ? View.GONE : View.VISIBLE);
+        badge.setText(count > 99 ? "99+" : String.valueOf(count));
     }
 
     private void setupInfoTabs() {

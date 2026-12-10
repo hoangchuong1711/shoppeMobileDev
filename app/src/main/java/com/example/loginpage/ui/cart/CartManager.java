@@ -1,9 +1,13 @@
 package com.example.loginpage.ui.cart;
 
+import android.content.Context;
+import android.content.Intent;
+
 import com.example.loginpage.model.Product;
 import java.util.ArrayList;
 
 public final class CartManager {
+    public static final String ACTION_CART_CHANGED = "com.example.loginpage.CART_CHANGED";
     private static final ArrayList<Product> PRODUCTS = new ArrayList<>();
     private CartManager() {}
     public static ArrayList<Product> getCartList() { return PRODUCTS; }
@@ -20,6 +24,14 @@ public final class CartManager {
         PRODUCTS.add(item);
     }
     public static void removeFromCart(Product product) { PRODUCTS.remove(product); }
+    public static int getTotalQuantity() {
+        int total = 0;
+        for (Product product : PRODUCTS) total += product.getQuantity();
+        return total;
+    }
+    public static void notifyCartChanged(Context context) {
+        context.sendBroadcast(new Intent(ACTION_CART_CHANGED).setPackage(context.getPackageName()));
+    }
     public static long getSelectedTotal() {
         long total = 0;
         for (Product product : PRODUCTS) {

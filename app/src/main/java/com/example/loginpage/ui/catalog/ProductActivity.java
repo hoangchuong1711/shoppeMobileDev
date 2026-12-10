@@ -3,8 +3,12 @@ package com.example.loginpage.ui.catalog;
 import com.example.loginpage.R;
 import com.example.loginpage.model.Product;
 import com.example.loginpage.ui.cart.CartActivity;
+import com.example.loginpage.ui.cart.CartManager;
 import com.example.loginpage.ui.profile.ProfileFragment;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -14,6 +18,7 @@ import android.view.animation.DecelerateInterpolator;
 import android.widget.LinearLayout;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.activity.OnBackPressedCallback;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -31,6 +36,11 @@ public class ProductActivity extends AppCompatActivity {
     private boolean menuOpen;
     private String username = "Khách";
     private boolean suppressSearchChange;
+    private final BroadcastReceiver cartReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) {
+            updateCartBadge();
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,6 +52,9 @@ public class ProductActivity extends AppCompatActivity {
         setupHeader();
         setupMenu();
         setupBottomNavigation(savedInstanceState);
+        updateCartBadge();
+        ContextCompat.registerReceiver(this, cartReceiver,
+                new IntentFilter(CartManager.ACTION_CART_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED);
         setupSearch();
         setupBackButton();
         handleInitialIntent();
@@ -102,6 +115,20 @@ public class ProductActivity extends AppCompatActivity {
         int selectedTab = savedInstanceState == null ? R.id.nav_home
                 : savedInstanceState.getInt(SELECTED_TAB, R.id.nav_home);
         bottomNavigation.setSelectedItemId(selectedTab);
+    }
+
+    private void updateCartBadge() {
+        int count = CartManager.getTotalQuantity();
+        if (count == 0) bottomNavigation.removeBadge(R.id.nav_cart);
+        else bottomNavigation.getOrCreateBadge(R.id.nav_cart).setNumber(count);
+        android.widget.TextView headerCount = findViewById(R.id.headerCartCount);
+        headerCount.setVisibility(count == 0 ? View.GONE : View.VISIBLE);
+        headerCount.setText(count > 99 ? "99+" : String.valueOf(count));
+    }
+
+    @Override protected void onDestroy() {
+        unregisterReceiver(cartReceiver);
+        super.onDestroy();
     }
 
     private void setupSearch() {

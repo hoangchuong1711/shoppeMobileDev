@@ -152,6 +152,7 @@ public class CheckoutActivity extends AppCompatActivity {
         String id = order.optString("id");
         ProfileStore.addOrder(this, order);
         CartManager.removeSelected();
+        CartManager.notifyCartChanged(this);
         startActivity(new Intent(this, OrderSuccessActivity.class)
                 .putExtra("order_id", id).putExtra("total", order.optString("total")));
         finish();
